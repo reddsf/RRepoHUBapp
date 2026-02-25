@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RRepoHUB - FileList Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================
+   GLOBAL STYLES
+=========================== */
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #121212;
+  color: #eee;
+  line-height: 1.5;
+}
+a { color: #4f9eff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1200px; margin: auto; padding: 20px; }
+
+/* ===========================
+   BUTTONS
+=========================== */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  margin: 5px 0;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+button:hover { background: #1d4ed8; transform: scale(1.02); }
+
+/* ===========================
+   INPUTS & SELECTS
+=========================== */
+input, select {
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 6px;
+  border: 1px solid #444;
+  width: 100%;
+  max-width: 350px;
+  background-color: #1f1f1f;
+  color: #eee;
+  transition: border-color 0.2s ease;
+}
+input:focus, select:focus { border-color: #4f9eff; outline: none; }
+
+/* ===========================
+   CARDS
+=========================== */
+.card {
+  background-color: #1f1f1f;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 15px 0;
+  box-shadow: 0 0 8px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease;
+}
+.card:hover { transform: translateY(-2px); }
+
+/* ===========================
+   FILE CARD
+=========================== */
+.file-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  margin: 6px 0;
+  border-radius: 8px;
+  background: #222;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.file-card:hover { transform: scale(1.02); box-shadow: 0 0 12px rgba(79,158,255,0.5); }
+
+/* ===========================
+   LANG SWITCH
+=========================== */
+#langSwitch {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: #4f9eff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  z-index: 999;
+}
+
+/* ===========================
+   HIDDEN
+=========================== */
+.hidden { display: none; }
+
+/* ===========================
+   ALERTS / NOTIFICATIONS
+=========================== */
+.alert {
+  background-color: #222;
+  border-left: 4px solid #2563eb;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+}
+.alert p { margin: 5px 0; }
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+@media (max-width: 768px){
+  .file-card { flex-direction: column; align-items: flex-start; }
+  input, select, button { max-width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =======================
+     LANGUAGE TOGGLE
+======================= -->
+<button id="langSwitch">EN</button>
+
+<div class="container">
+
+  <!-- =======================
+       ALERT / WARNING
+  ======================= -->
+  <div class="card alert">
+    <p data-ro>
+      RO: FileList nu a vândut și nu vinde invitații sau conturi. Oricine susține acest lucru încearcă să vă păcălească. Pentru reclamații apăsați aici.<br>
+      Pentru a vă putea loga sau înregistra aveți nevoie de cookies activate.
+    </p>
+    <p data-en class="hidden">
+      EN: FileList has never sold and will never sell invites or accounts. Be aware of phishing and scams. For complaints please click here.<br>
+      You need to have cookies enabled to be able to log in or sign up.
+    </p>
+  </div>
+
+  <!-- =======================
+       AUTH PANEL
+  ======================= -->
+  <div id="authPanel" class="card">
+    <h2 data-ro>Login / Register</h2>
+    <h2 data-en class="hidden">Login / Register</h2>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <input type="password" id="passwordConfirm" placeholder="Repeat Password (Register)">
+    <input type="text" id="inviteCode" placeholder="Invite code (Register)">
+
+    <div>
+      <label><input type="checkbox" id="rulesCheck"> Sunt de acord cu regulile site-ului.</label><br>
+      <label><input type="checkbox" id="faqCheck"> Voi citi pagina de FAQ înainte de a pune întrebări.</label><br>
+      <label><input type="checkbox" id="adultCheck"> Am cel puțin 18 ani.</label>
+    </div>
+
+    <button onclick="loginUser()">Login</button>
+    <button onclick="registerUser()">Register</button>
+  </div>
+
+  <!-- =======================
+       USER PANEL
+  ======================= -->
+  <div id="userPanel" class="card hidden">
+    <h2>Files</h2>
+    <input type="text" id="searchFiles" placeholder="Search files...">
+    <div id="fileList"></div>
+    <div id="pagination"></div>
+    <button onclick="logoutUser()">Logout</button>
+  </div>
+
+  <!-- =======================
+       ADMIN PANEL
+  ======================= -->
+  <div id="adminPanel" class="card hidden">
+    <h2>Admin Dashboard</h2>
+
+    <div>
+      <h3>Create Invite Code</h3>
+      <button onclick="createInviteCode()">Generate Code</button>
+      <div id="inviteList"></div>
+    </div>
+
+    <div>
+      <h3>Upload File</h3>
+      <input type="text" id="fileTitle" placeholder="File Title">
+      <input type="text" id="fileLink" placeholder="Download Link">
+      <button onclick="uploadFile()">Upload</button>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+// ===========================
+// FIREBASE CONFIG
+// ===========================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, limit, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyC1phDEwFAqMKdBk5R7sVb0yf87UOgIyis",
+  authDomain: "rrepohub.firebaseapp.com",
+  projectId: "rrepohub",
+  storageBucket: "rrepohub.firebasestorage.app",
+  messagingSenderId: "337942603496",
+  appId: "1:337942603496:web:d37b2ba55d37c95cc30b5d"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ===========================
+// STATE
+// ===========================
+let currentUser = null;
+let lang = 'RO';
+let totalFiles = [];
+let pageLimit = 10;
+let currentPage = 1;
+
+// ===========================
+// LANGUAGE TOGGLE
+// ===========================
+document.getElementById('langSwitch').addEventListener('click', () => {
+  lang = (lang === 'RO') ? 'EN' : 'RO';
+  renderLanguage();
+});
+
+function renderLanguage() {
+  if(lang==='RO'){
+    document.querySelectorAll('[data-ro]').forEach(el=>el.classList.remove('hidden'));
+    document.querySelectorAll('[data-en]').forEach(el=>el.classList.add('hidden'));
+  } else {
+    document.querySelectorAll('[data-ro]').forEach(el=>el.classList.add('hidden'));
+    document.querySelectorAll('[data-en]').forEach(el=>el.classList.remove('hidden'));
+  }
+}
+
+// ===========================
+// LOGIN FUNCTION
+// ===========================
+window.loginUser = async function(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try{
+    const userCredential = await signInWithEmailAndPassword(auth,email,password);
+    currentUser = userCredential.user;
+    loadUserPanel();
+  }catch(e){ showToast(e.message); }
+}
+
+// ===========================
+// LOGOUT FUNCTION
+// ===========================
+window.logoutUser = async function(){
+  await signOut(auth);
+  location.reload();
+}
+
+// ===========================
+// REGISTER FUNCTION
+// ===========================
+window.registerUser = async function(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('passwordConfirm').value;
+  const invite = document.getElementById('inviteCode').value;
+  const rules = document.getElementById('rulesCheck').checked;
+  const faq = document.getElementById('faqCheck').checked;
+  const adult = document.getElementById('adultCheck').checked;
+
+  if(password!==confirm){ showToast("Passwords do not match"); return; }
+  if(!rules||!faq||!adult){ showToast("You must agree to all checkboxes"); return; }
+
+  if(!email.match(/@(gmail\.com|outlook\.com|icloud\.com|yahoo\.com|protonmail\.com)$/i)){
+    showToast("Email invalid / not allowed"); return;
+  }
+
+  const q = query(collection(db,'inviteCodes'),where('code','==',invite),where('used','==',false));
+  const snapshot = await getDocs(q);
+  if(snapshot.empty){ showToast("Invalid invite code"); return; }
+
+  try{
+    const userCredential = await createUserWithEmailAndPassword(auth,email,password);
+    currentUser = userCredential.user;
+    snapshot.forEach(async docSnap=>{
+      await updateDoc(doc(db,'inviteCodes',docSnap.id),{used:true,usedBy:email});
+    });
+    loadUserPanel();
+    showToast("User registered successfully");
+  }catch(e){ showToast(e.message); }
+}
+
+// ===========================
+// ADMIN FUNCTIONS
+// ===========================
+window.createInviteCode = async function(){
+  if(!currentUser || currentUser.email!=='bourosalexandru7@gmail.com'){ showToast("Only admin"); return; }
+  const code = Math.floor(100000 + Math.random()*900000).toString();
+  await addDoc(collection(db,'inviteCodes'),{code, createdAt:new Date(), used:false, usedBy:null});
+  showToast("Invite code created: "+code);
+  loadInviteCodes();
+}
+
+window.uploadFile = async function(){
+  if(!currentUser || currentUser.email!=='bourosalexandru7@gmail.com'){ showToast("Only admin"); return; }
+  const title = document.getElementById('fileTitle').value;
+  const link = document.getElementById('fileLink').value;
+  if(!title || !link){ showToast("Title and link required"); return; }
+  await addDoc(collection(db,'files'),{title, link, uploadedBy:currentUser.email, createdAt:new Date()});
+  showToast("File uploaded: "+title);
+  loadFilesPaginated();
+}
+
+// ===========================
+// LOAD PANELS
+// ===========================
+function loadUserPanel(){
+  document.getElementById('authPanel').classList.add('hidden');
+  document.getElementById('userPanel').classList.remove('hidden');
+  if(currentUser.email==='bourosalexandru7@gmail.com'){
+    document.getElementById('adminPanel').classList.remove('hidden');
+    loadInviteCodes();
+  }
+  loadFilesPaginated();
+}
+
+// ===========================
+// FILES & PAGINATION
+// ===========================
+function createFileCard(file){
+  const div = document.createElement('div');
+  div.className='file-card';
+  div.innerHTML=`<span title="Uploaded by: ${file.uploadedBy}">${file.title}</span><a href="${file.link}" target="_blank" title="Click to download">Download</a>`;
+  return div;
+}
+
+async function loadFilesPaginated(search=''){
+  const snapshot = await getDocs(collection(db,'files'));
+  totalFiles = snapshot.docs.map(d=>d.data());
+  if(search) totalFiles = totalFiles.filter(f=>f.title.toLowerCase().includes(search.toLowerCase()));
+  renderPage(1);
+}
+
+function renderPage(page){
+  currentPage=page;
+  const container = document.getElementById('fileList');
+  container.innerHTML='';
+  const start=(page-1)*pageLimit;
+  const end=start+pageLimit;
+  totalFiles.slice(start,end).forEach(f=>container.appendChild(createFileCard(f)));
+  renderPaginationControls();
+}
+
+function renderPaginationControls(){
+  let container=document.getElementById('pagination');
+  if(!container){
+    container=document.createElement('div'); container.id='pagination';
+    document.getElementById('userPanel').appendChild(container);
+  }
+  container.innerHTML='';
+  const totalPages = Math.ceil(totalFiles.length/pageLimit);
+  for(let i=1;i<=totalPages;i++){
+    const btn=document.createElement('button');
+    btn.innerText=i;
+    if(i===currentPage) btn.style.background='#1d4ed8';
+    btn.onclick=()=>{renderPage(i);}
+    container.appendChild(btn);
+  }
+}
+
+// ===========================
+// SEARCH
+// ===========================
+document.getElementById('searchFiles').addEventListener('input', e=>{ loadFilesPaginated(e.target.value); });
+
+// ===========================
+// INVITE CODES
+// ===========================
+async function loadInviteCodes(){
+  const container=document.getElementById('inviteList'); container.innerHTML='';
+  const snapshot = await getDocs(collection(db,'inviteCodes'));
+  snapshot.forEach(docSnap=>{
+    const data=docSnap.data();
+    const div=document.createElement('div'); div.className='file-card';
+    div.innerText=`Code: ${data.code} | Used: ${data.used ? data.usedBy : 'No'}`;
+    container.appendChild(div);
+  });
+}
+
+// ===========================
+// TOAST NOTIFICATIONS
+// ===========================
+function showToast(msg){
+  const toast=document.createElement('div'); toast.className='alert';
+  toast.style.position='fixed'; toast.style.bottom='20px'; toast.style.right='20px';
+  toast.style.zIndex='9999'; toast.style.background='#2563eb'; toast.style.color='#fff';
+  toast.style.padding='12px 18px'; toast.style.borderRadius='8px'; toast.style.boxShadow='0 0 10px rgba(0,0,0,0.5)';
+  toast.style.opacity='0'; toast.style.transition='opacity 0.3s ease, transform 0.3s ease';
+  toast.innerText=msg; document.body.appendChild(toast);
+  setTimeout(()=>{toast.style.opacity='1'; toast.style.transform='translateY(-10px)';},10);
+  setTimeout(()=>{toast.style.opacity='0'; toast.style.transform='translateY(0px)'; setTimeout(()=>toast.remove(),300);},3000);
+}
+
+// ===========================
+// DRAG & DROP UPLOAD
+// ===========================
+document.getElementById('adminPanel').addEventListener('dragover', e=>e.preventDefault());
+document.getElementById('adminPanel').addEventListener('drop', async e=>{
+  e.preventDefault(); if(!currentUser || currentUser.email!=='bourosalexandru7@gmail.com') return;
+  const files=e.dataTransfer.files;
+  for(let f of files){
+    await addDoc(collection(db,'files'),{title:f.name, link:'#', uploadedBy:currentUser.email, createdAt:new Date()});
+    showToast(`File uploaded: ${f.name}`);
+  }
+  loadFilesPaginated();
+});
+
+// ===========================
+// ONLOAD INIT
+// ===========================
+window.onload=function(){ renderLanguage(); }
+</script>
+</body>
+</html>
